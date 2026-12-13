@@ -129,7 +129,7 @@ def assemble_smali(smali_root: Path, out_dex: Path):
     temp_out_jar = smali_root.parent / f"built_{out_dex.stem}.jar"
     if temp_out_jar.exists():
         temp_out_jar.unlink()
-    run_cmd(["apktool", "b", str(smali_root), "-o", str(temp_out_jar)])
+    run_cmd(["apktool", "b", "-api", "29", str(smali_root), "-o", str(temp_out_jar)])
     with zipfile.ZipFile(temp_out_jar, "r") as zf:
         dex_data = zf.read("classes.dex")
     with open(out_dex, "wb") as f:
