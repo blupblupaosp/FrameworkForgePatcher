@@ -41,7 +41,7 @@ jobs:
           gh release download v1 -p "stock.zip" -D .
           unzip -j stock.zip -d stock_input/
           ls -la stock_input/
-
+          apktool if stock_input/framework-res.apk
       - name: FrameworkForgePatcher Çalıştır
         run: |
           CMD="python3 patcher.py --input-dir stock_input --output-dir patched_out"
