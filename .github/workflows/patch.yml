@@ -26,7 +26,12 @@ jobs:
       - name: Java 17 ve Apktool Kur
         run: |
           sudo apt-get update
-          sudo apt-get install -y openjdk-17-jdk apktool zipalign unzip
+          sudo apt-get install -y openjdk-17-jdk zipalign unzip
+          sudo wget -q -O /usr/local/bin/apktool.jar https://github.com/iBotPeaches/Apktool/releases/download/v2.12.1/apktool_2.12.1.jar
+          echo "66cf4524a4a45a7f56567d08b2c9b6ec237bcdd78cee69fd4a59c8a0243aeafa  /usr/local/bin/apktool.jar" | sha256sum -c
+          printf '#!/bin/sh\nexec java -Xmx4g -jar /usr/local/bin/apktool.jar "$@"\n' | sudo tee /usr/local/bin/apktool
+          sudo chmod +x /usr/local/bin/apktool
+          apktool --version
 
       - name: Stock Dosyaları Release'den Çek ve Aç
         env:
