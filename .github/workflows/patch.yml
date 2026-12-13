@@ -1,0 +1,58 @@
+name: Build Patched Framework & Settings
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Yama Modu (spoof, notif, both)'
+        required: true
+        default: 'spoof'
+      only_features:
+        description: 'Sadece belirli özellikler (Örn: pif,spoof-ui)'
+        required: false
+        default: 'pif,spoof-ui'
+      export_module:
+        description: 'Root Modülü (ZIP) olarak paketlensin mi? (true / false)'
+        required: true
+        default: 'true'
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repoyu Çek
+        uses: actions/checkout@v4
+
+      - name: Java 17 ve Apktool Kur
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y openjdk-17-jdk apktool zipalign unzip
+
+      - name: Stock Dosyaları Release'den Çek ve Aç
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p stock_input patched_out
+          gh release download v1 -p "stock.zip" -D .
+          unzip -j stock.zip -d stock_input/
+          ls -la stock_input/
+
+      - name: FrameworkForgePatcher Çalıştır
+        run: |
+          CMD="python3 patcher.py --input-dir stock_input --output-dir patched_out"
+          if [ -n "${{ github.event.inputs.only_features }}" ]; then
+            CMD="$CMD --only ${{ github.event.inputs.only_features }}"
+          else
+            CMD="$CMD --mode ${{ github.event.inputs.mode }}"
+          fi
+          if [ "${{ github.event.inputs.export_module }}" == "true" ]; then
+            CMD="$CMD --export-module"
+          fi
+          echo "Çalıştırılan komut: $CMD"
+          $CMD
+
+      - name: Yamalı Dosyaları Paketle ve Yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: Patched-HyperOS4-Files
+          path: patched_out/
